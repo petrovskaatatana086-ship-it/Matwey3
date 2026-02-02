@@ -1,0 +1,984 @@
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>😺⭐ Трекер супергероя-котика Матвея — неделя</title>
+  <style>
+    :root{
+      --bg0:#071021;
+      --bg1:#0b1630;
+      --card:#ffffff12;
+      --stroke:#ffffff22;
+      --text:#f3f6ff;
+      --muted:#c9d3ff;
+
+      --p1:#ff5ca8;   /* розовый */
+      --p2:#7c5cff;   /* фиолетовый */
+      --p3:#00d4ff;   /* голубой */
+      --p4:#2ee59d;   /* мятный */
+      --p5:#ffd35c;   /* желтый */
+
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 20px;
+      --radiusSm: 14px;
+      --max: 1200px;
+      --pad: clamp(14px, 3vw, 26px);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(900px 600px at 15% 10%, rgba(255,92,168,.18), transparent 60%),
+        radial-gradient(900px 600px at 85% 15%, rgba(0,212,255,.16), transparent 60%),
+        radial-gradient(900px 600px at 70% 85%, rgba(46,229,157,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      line-height:1.45;
+    }
+
+    .wrap{max-width:var(--max); margin:0 auto; padding: clamp(18px, 4vw, 36px) var(--pad) 70px;}
+    .glow{
+      position:fixed; inset:-140px; pointer-events:none; filter: blur(70px); opacity:.55; z-index:0;
+      background:
+        radial-gradient(520px 420px at 20% 20%, rgba(255,92,168,.35), transparent 60%),
+        radial-gradient(520px 420px at 75% 25%, rgba(124,92,255,.32), transparent 60%),
+        radial-gradient(520px 420px at 60% 80%, rgba(46,229,157,.26), transparent 60%);
+    }
+
+    header, main{position:relative; z-index:1}
+
+    header{
+      border:2px solid rgba(255,255,255,.14);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      box-shadow: var(--shadow);
+      padding: clamp(16px, 3vw, 24px);
+      overflow:hidden;
+    }
+    header::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: linear-gradient(90deg,
+        rgba(255,92,168,.26),
+        rgba(124,92,255,.22),
+        rgba(0,212,255,.20),
+        rgba(46,229,157,.18),
+        rgba(255,211,92,.16));
+      filter: blur(24px);
+      opacity:.7;
+      transform: translateY(-18px);
+    }
+    header>*{position:relative}
+
+    .kicker{
+      display:flex; align-items:center; gap:10px;
+      color:var(--muted);
+      font-weight:900;
+      letter-spacing:.10em;
+      text-transform:uppercase;
+      font-size:12px;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: linear-gradient(135deg, var(--p1), var(--p3));
+      box-shadow: 0 0 0 6px rgba(255,92,168,.12), 0 0 20px rgba(0,212,255,.16);
+    }
+
+    h1{
+      margin:10px 0 6px;
+      font-size: clamp(24px, 4vw, 42px);
+      line-height:1.12;
+      letter-spacing:-0.02em;
+      color:transparent;
+      background: linear-gradient(90deg, #ffffff, #dfe7ff, #bfe0ff);
+      -webkit-background-clip:text;
+      background-clip:text;
+    }
+    .titleGradient{
+      background: linear-gradient(90deg, var(--p1), var(--p2), var(--p3), var(--p4));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color: transparent;
+      text-shadow: 0 12px 30px rgba(0,0,0,.35);
+    }
+    .sub{
+      margin:0;
+      color:var(--muted);
+      font-size: clamp(14px, 1.35vw, 16px);
+      max-width: 90ch;
+    }
+
+    .topbar{
+      margin-top: 14px;
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+    }
+    .controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center; width:100%}
+    .select, .btn{
+      border:2px solid rgba(255,255,255,.14);
+      background: rgba(11,16,32,.55);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-weight:900;
+      font-size: 13px;
+      outline:none;
+    }
+    .select{flex: 1 1 260px; padding-right: 40px}
+    .btn{cursor:pointer; user-select:none; transition: transform .14s ease, border-color .14s ease, background .14s ease;}
+    .btn:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.22); background: rgba(15,23,48,.70);}
+    .btn:active{transform: translateY(0px);}
+    .btn.good{border-color: rgba(46,229,157,.30);}
+    .btn.good:hover{border-color: rgba(46,229,157,.60);}
+    .btn.warn{border-color: rgba(255,211,92,.32);}
+    .btn.warn:hover{border-color: rgba(255,211,92,.62);}
+    .btn.danger{border-color: rgba(255,92,168,.30);}
+    .btn.danger:hover{border-color: rgba(255,92,168,.65);}
+
+    .statsGrid{
+      margin-top: 16px;
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+    .panel{
+      grid-column: span 12;
+      border:2px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      padding: 14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .panel::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        radial-gradient(360px 220px at 15% 15%, rgba(124,92,255,.18), transparent 60%),
+        radial-gradient(380px 240px at 85% 25%, rgba(0,212,255,.15), transparent 60%),
+        radial-gradient(360px 220px at 50% 100%, rgba(46,229,157,.12), transparent 60%);
+      opacity:.85;
+      pointer-events:none;
+    }
+    .panel>*{position:relative}
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+      align-items:stretch;
+    }
+    .stat{
+      grid-column: span 12;
+      border:2px solid rgba(255,255,255,.10);
+      border-radius: var(--radiusSm);
+      background: rgba(11,16,32,.45);
+      padding: 12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .stat h3{
+      margin:0;
+      font-size: 12px;
+      letter-spacing:.10em;
+      text-transform:uppercase;
+      color: var(--muted);
+      font-weight:900;
+    }
+    .big{
+      display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+      font-weight:1000;
+      letter-spacing:-0.02em;
+    }
+    .big .num{font-size: clamp(22px, 3vw, 32px)}
+    .big .cap{font-size: 13px; font-weight:900; color: var(--muted)}
+    .bar{
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border:2px solid rgba(255,255,255,.10);
+      overflow:hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--p1), var(--p2), var(--p3), var(--p4), var(--p5));
+      border-radius: 999px;
+      transition: width .25s ease;
+    }
+    .mini{color:var(--muted); font-size: 13px}
+
+    .reward{
+      display:flex; gap:10px; align-items:flex-start;
+      padding: 12px;
+      border-radius: var(--radiusSm);
+      border:2px dashed rgba(255,255,255,.18);
+      background: linear-gradient(180deg, rgba(11,16,32,.55), rgba(11,16,32,.35));
+    }
+    .reward .emoji{font-size: 24px}
+    .reward b{color:var(--text)}
+    .reward p{margin:0; color:var(--muted); font-size: 13px}
+
+    .grid{
+      margin-top: 16px;
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+    .card{
+      grid-column: span 6;
+      border:2px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      box-shadow: 0 12px 35px rgba(0,0,0,.40);
+      padding: 16px;
+      position:relative;
+      overflow:hidden;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .card:hover{
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,.20);
+      box-shadow: 0 18px 45px rgba(0,0,0,.48);
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        radial-gradient(320px 210px at 12% 12%, rgba(255,92,168,.12), transparent 60%),
+        radial-gradient(340px 230px at 90% 20%, rgba(0,212,255,.10), transparent 60%),
+        radial-gradient(320px 220px at 50% 100%, rgba(46,229,157,.10), transparent 60%);
+      opacity:.9;
+      pointer-events:none;
+      transform: translateY(8px);
+      transition: transform .16s ease;
+    }
+    .card:hover::before{transform: translateY(0px);}
+    .card>*{position:relative}
+
+    .cardTop{
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:12px; margin-bottom: 10px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border:2px solid rgba(255,255,255,.12);
+      background: rgba(11,16,32,.55);
+      color: #dfe7ff;
+      font-weight:1000;
+      font-size: 13px;
+      white-space:nowrap;
+    }
+    .badge small{opacity:.85; font-weight:900}
+    .accentLine{
+      height: 4px;
+      width: 70px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--p1), var(--p2), var(--p3), var(--p4));
+      box-shadow: 0 10px 18px rgba(124,92,255,.16);
+      margin-top: 8px;
+    }
+    .card h2{margin:0; font-size: 18px; letter-spacing:-0.01em}
+    .hint{margin:6px 0 0; color: var(--muted); font-size: 13.5px}
+
+    .list{margin-top: 12px; display:grid; gap:10px}
+    .item{
+      display:flex; align-items:flex-start; gap:10px;
+      padding: 10px 10px;
+      border-radius: 14px;
+      border:2px solid rgba(255,255,255,.10);
+      background: rgba(11,16,32,.45);
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .item:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.18);}
+    .item input{
+      margin-top: 3px;
+      width: 18px; height: 18px;
+      accent-color: var(--p3);
+      cursor:pointer;
+    }
+    .label{flex:1 1 auto}
+    .label .t{font-weight:1000; font-size: 14px}
+    .label .d{color: var(--muted); font-size: 12.5px; margin-top: 2px}
+    .pts{
+      flex:0 0 auto;
+      font-weight:1000;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:2px solid rgba(255,255,255,.12);
+      background: rgba(11,16,32,.55);
+      color:#dfe7ff;
+      white-space:nowrap;
+    }
+    .pts span{opacity:.9; font-weight:900}
+    .pts.super{border-color: rgba(255,211,92,.45);}
+    .tiny{
+      margin-top:10px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .week{
+      margin-top: 16px;
+      border:2px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      box-shadow: 0 12px 35px rgba(0,0,0,.40);
+      overflow:hidden;
+    }
+    .weekHeader{
+      padding: 14px 16px;
+      border-bottom:2px solid rgba(255,255,255,.10);
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .weekHeader h2{margin:0; font-size: 16px; letter-spacing:-0.01em}
+    table{
+      width:100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td{
+      padding: 12px 14px;
+      border-bottom:2px solid rgba(255,255,255,.08);
+      text-align:left;
+      color: var(--muted);
+    }
+    th{color:#dfe7ff; font-weight:1000}
+    tr:last-child td{border-bottom:none}
+    .dayName{color:var(--text); font-weight:1000}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:2px solid rgba(255,255,255,.12);
+      background: rgba(11,16,32,.55);
+      color:#dfe7ff;
+      font-weight:1000;
+      font-size: 12px;
+    }
+
+    .commentBox{
+      margin-top: 16px;
+      border:2px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      box-shadow: 0 12px 35px rgba(0,0,0,.40);
+      padding: 14px 16px;
+    }
+    .commentBox h2{margin:0; font-size: 16px}
+    .commentBox p{margin:8px 0 0; color: var(--muted); font-size: 13px}
+    textarea{
+      width:100%;
+      margin-top: 10px;
+      min-height: 92px;
+      resize: vertical;
+      border-radius: 16px;
+      border:2px solid rgba(255,255,255,.14);
+      background: rgba(11,16,32,.55);
+      color: var(--text);
+      padding: 12px;
+      font-weight:800;
+      outline:none;
+    }
+    textarea::placeholder{color: rgba(201,211,255,.75); font-weight:700}
+    .commentActions{display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px;}
+
+    .footer{
+      margin-top: 16px;
+      border:2px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      background: rgba(11,16,32,.45);
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px){
+      .card{grid-column: span 12;}
+      th, td{padding: 10px 10px}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .card, .card::before, .btn, .fill, .item{transition:none}
+      .card:hover{transform:none}
+      .item:hover{transform:none}
+      .btn:hover{transform:none}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="kicker"><span class="dot"></span>котики • звёздочки • галочки • игра</div>
+      <h1>😺 <span class="titleGradient">Супергерой-котик Матвей</span> — трекер на неделю ⭐</h1>
+      <p class="sub">
+        Выбирай день недели, ставь галочки и собирай ⭐ звёздочки.
+        В конце дня — итог, в конце недели — общий прогресс.
+      </p>
+
+      <div class="topbar">
+        <div class="controls">
+          <select class="select" id="daySelect" aria-label="Выбор дня">
+            <option value="mon">Понедельник — 🥊 День супер-ударов</option>
+            <option value="tue">Вторник — 🏀 День супер-прыжков</option>
+            <option value="wed">Среда — 🦁 День храброго льва</option>
+            <option value="thu">Четверг — 🏀 День летящего мяча</option>
+            <option value="fri">Пятница — 🏆 День чемпиона</option>
+            <option value="sat">Суббота — 🎉 День веселья</option>
+            <option value="sun">Воскресенье — 😺 День котика</option>
+          </select>
+
+          <button class="btn good" id="todayBtn" type="button">📅 Открыть сегодня</button>
+          <button class="btn" id="markDayBtn" type="button">✅ Всё за день</button>
+          <button class="btn warn" id="saveBtn" type="button">💾 Сохранить комментарий</button>
+          <button class="btn danger" id="resetDayBtn" type="button">🧹 Стереть день</button>
+          <button class="btn danger" id="resetWeekBtn" type="button">💥 Стереть неделю</button>
+        </div>
+      </div>
+
+      <div class="statsGrid">
+        <div class="panel">
+          <div class="stats">
+            <div class="stat">
+              <h3>Прогресс дня</h3>
+              <div class="big">
+                <div class="num" id="dayScore">0</div>
+                <div class="cap">/ <span id="dayMax">0</span> ⭐</div>
+                <div class="cap">• <span id="dayPct">0%</span></div>
+              </div>
+              <div class="bar"><div class="fill" id="dayFill"></div></div>
+              <div class="mini" id="dayName">—</div>
+            </div>
+
+            <div class="stat">
+              <h3>Награда котика (по процентам)</h3>
+              <div class="reward" id="rewardBox">
+                <div class="emoji" id="rewardEmoji">😺</div>
+                <div>
+                  <b id="rewardTitle">Котики ждут звёздочки…</b>
+                  <p id="rewardText">Собери звёзды — и откроется награда!</p>
+                </div>
+              </div>
+              <div class="mini">
+                Пороги: <b>30%</b> 🤗 • <b>45%</b> 📺 • <b>50%</b> 🍪 • <b>65%</b> 📖 • <b>80%</b> 📱
+              </div>
+            </div>
+
+            <div class="stat">
+              <h3>Прогресс недели</h3>
+              <div class="big">
+                <div class="num" id="weekScore">0</div>
+                <div class="cap">/ <span id="weekMax">0</span> ⭐</div>
+                <div class="cap">• <span id="weekPct">0%</span></div>
+              </div>
+              <div class="bar"><div class="fill" id="weekFill"></div></div>
+              <div class="mini">Вся неделя — один большой кото-подвиг 🐾</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="grid" id="cards"></section>
+
+      <section class="commentBox" aria-label="Комментарий Матвея">
+        <h2>💬 Комментарий Матвея (по желанию)</h2>
+        <p>Что у меня получилось лучше всего сегодня? Пример: <b>«я не сдался на тренировке!»</b></p>
+        <textarea id="comment" placeholder="Напиши тут по-кото-геройски 😺 Например: я не сдался на тренировке!"></textarea>
+        <div class="commentActions">
+          <button class="btn warn" id="saveBtn2" type="button">💾 Сохранить комментарий</button>
+          <button class="btn" id="clearCommentBtn" type="button">🧽 Очистить комментарий</button>
+        </div>
+      </section>
+
+      <section class="week" aria-label="Таблица недели">
+        <div class="weekHeader">
+          <h2>📊 Таблица недели — сколько ⭐ звёздочек у кото-героя</h2>
+          <span class="pill">😺 кото-статистика</span>
+        </div>
+        <div style="overflow:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>День</th>
+                <th>Итог ⭐</th>
+                <th>Прогресс</th>
+              </tr>
+            </thead>
+            <tbody id="weekTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="footer">
+        <b>Важно:</b> Всё сохраняется в этом браузере. Если открыть на другом устройстве — будет новая «неделя котика».
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Кото-данные недели 😺
+    // -----------------------------
+    const DAYS = [
+      { id:"mon", name:"Понедельник — 🥊 День супер-ударов",    icon:"🥊", type:"kick",   english:false, weekend:false },
+      { id:"tue", name:"Вторник — 🏀 День супер-прыжков",       icon:"🏀", type:"basket", english:true,  weekend:false },
+      { id:"wed", name:"Среда — 🦁 День храброго льва",        icon:"🦁", type:"kick",   english:false, weekend:false },
+      { id:"thu", name:"Четверг — 🏀 День летящего мяча",      icon:"🏀", type:"basket", english:true,  weekend:false },
+      { id:"fri", name:"Пятница — 🏆 День чемпиона",           icon:"🏆", type:"kick",   english:true,  weekend:false },
+      { id:"sat", name:"Суббота — 🎉 День веселья",            icon:"🎉", type:"basket", english:true,  weekend:true  }, // Английский по вашему списку для субботы
+      { id:"sun", name:"Воскресенье — 😺 День котика",         icon:"😺", type:"other",  english:false, weekend:true  }, // Другая тренировка
+    ];
+
+    const STORAGE_KEY = "matvey_cat_hero_tracker_v2";
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return { currentDay:"mon", checks:{}, comments:{} };
+        const st = JSON.parse(raw);
+        st.currentDay ||= "mon";
+        st.checks ||= {};
+        st.comments ||= {};
+        return st;
+      }catch(e){
+        return { currentDay:"mon", checks:{}, comments:{} };
+      }
+    }
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    const state = loadState();
+
+    function key(dayId, blockId, itemId){
+      return `${dayId}::${blockId}::${itemId}`;
+    }
+    function isChecked(k){ return !!state.checks[k]; }
+    function setChecked(k, v){
+      state.checks[k] = !!v;
+      saveState();
+    }
+
+    // -----------------------------
+    // Блоки дня (всё по правилам) ⭐
+    // -----------------------------
+    function trainingLabel(day){
+      if(day.type === "basket") return "🏀 Баскетбол";
+      if(day.type === "kick")   return "🥊 Кикбоксинг";
+      return "🐾 Тренировка котика (другая)";
+    }
+    function trainingRocketText(day){
+      if(day.type === "basket") return "🚀 Бегал как ракета!";
+      if(day.type === "kick")   return "🚀 Старался и не сдавался!";
+      return "🚀 Подвигался спокойно и полезно!";
+    }
+
+    function blocksForDay(day){
+      const blocks = [];
+
+      // Будни: Возвращение героя
+      if(!day.weekend){
+        blocks.push({
+          id:"return",
+          title:"🏠 Возвращение героя (только в будни)",
+          hint:"Герой пришёл на базу. База любит порядок 😺",
+          items:[
+            { id:"home",   text:"🏠 Я дома — моя база!", desc:"Супергерой на месте", stars:1 },
+            { id:"jacket", text:"🧥 Куртку повесил в шкаф", desc:"Куртка тоже отдыхает", stars:1 },
+            { id:"shoes",  text:"👟 Обувь поставил сушиться / убрал в шкаф", desc:"Обувь не живёт в коридоре", stars:1 },
+            { id:"uniform",text:"👕 Школьную форму повесил на место", desc:"Форма не на стуле!", stars:1 },
+            { id:"wash",   text:"✨ Руки, нос, рот — чистота и свежесть!", desc:"Чистота — суперсила", stars:1 },
+          ]
+        });
+      }
+
+      // Домашка-монстр: будни + суббота
+      if(!day.weekend || day.id === "sat"){
+        blocks.push({
+          id:"homework",
+          title:"📚 Домашка-монстр 👹",
+          hint:"Монстр домашки рычит… но Матвей сильнее 💪",
+          items:[
+            { id:"hw1", text:"💪 Победил домашнее задание (домашка повержена)", desc:"Монстр убежал!", stars:1 },
+            { id:"hw2", text:"🧯 Проверил себя (ловушка ошибок обезврежена)", desc:"Ошибки не пройдут!", stars:1 },
+            { id:"hw3", text:"🧠 Доп. упражнения для ума", desc:"Мозг стал сильнее!", stars:1 },
+          ]
+        });
+      }
+
+      // Выходные: отдельные блоки
+      if(day.id === "sat"){
+        blocks.unshift({
+          id:"sat_rest",
+          title:"🟡 Отдых героя (суббота)",
+          hint:"Суббота — день радости! Котики мурчат 😺",
+          items:[
+            { id:"sleepin", text:"😴 Выспался", desc:"Зарядка батарейки героя", stars:1 },
+            { id:"walkfam", text:"🌳 Погулял всей семьёй", desc:"Свежий воздух — магия", stars:1 },
+            // Английский 15 минут в субботу — по вашему правилу
+            { id:"en_sat", text:"🇬🇧 Английский 15 минут", desc:"Кот-полиглот доволен", stars:1 },
+          ]
+        });
+      }
+
+      if(day.id === "sun"){
+        blocks.unshift({
+          id:"sun_calm",
+          title:"🟢 Спокойный день (воскресенье)",
+          hint:"Воскресенье — мягкий режим котика 🐾",
+          items:[
+            { id:"sleepin2", text:"😴 Выспался", desc:"Котики тоже любят сон", stars:1 },
+            { id:"walkfam2", text:"🌳 Погулял всей семьёй", desc:"Супер-прогулка", stars:1 },
+            { id:"checkhw",  text:"✅ Проверил, все ли уроки сделаны (миссия выполнена)", desc:"Ура! Всё готово!", stars:1 },
+          ]
+        });
+      }
+
+      // Английский: вторник, четверг, пятница (и суббота уже добавили выше)
+      if(day.english && day.id !== "sat"){
+        blocks.push({
+          id:"english",
+          title:"🇬🇧 Английский 15 минут",
+          hint:"Meow = мяу. Это уже почти урок 😺",
+          items:[
+            { id:"en15", text:"🗣️ Позанимался английским 15 минут", desc:"Кото-умник!", stars:1 },
+          ]
+        });
+      }
+
+      // Спорт-минутка: каждый день (сумма)
+      blocks.push({
+        id:"sportminute",
+        title:"🏋️ Спорт-минутка (каждое упражнение = ⭐)",
+        hint:"Тут звёзды считаются отдельно тоже — потому что это спорт! 🐾",
+        items:[
+          { id:"push", text:"🐾 Отжимания", desc:"Котик подбадривает", stars:1 },
+          { id:"abs",  text:"🐾 Пресс", desc:"Супер-пресс героя", stars:1 },
+          { id:"pull", text:"🐾 Подтягивания", desc:"Кот-ниндзя одобряет", stars:1 },
+        ],
+        showSum:true
+      });
+
+      // Тренировка героя: каждый день
+      blocks.push({
+        id:"training",
+        title:`🏀🥊 Тренировка героя — ${trainingLabel(day)}`,
+        hint:"Кот-ниндзя собран и внимателен 😺",
+        items:[
+          { id:"bag",   text:"🎒 Собрал спортивный рюкзак", desc:"Ничего не забыто!", stars:1 },
+          { id:"ontime",text:"⏰ Оделся вовремя и не опоздал", desc:"Супер-скорость!", stars:1 },
+          { id:"go",    text:`✅ Сходил на ${trainingLabel(day).toLowerCase()}`, desc:"Тренировка состоялась!", stars:1 },
+          { id:"rocket",text:trainingRocketText(day), desc:"Газ в пол!", stars:1 },
+          { id:"focus", text:"😺 Как кот-ниндзя: был собран и внимателен", desc:"Фокус супергероя!", stars:1 },
+        ]
+      });
+
+      // Помощник мамы: каждый день
+      blocks.push({
+        id:"help",
+        title:"🧹 Помощник мамы",
+        hint:"Добро-кот делает мир уютнее 🐾",
+        items:[
+          { id:"dish", text:"🍽️ Помогал маме (разбирал посудомойку)", desc:"Супер-помощник!", stars:1 },
+          { id:"kind", text:"💛 Был добро-кот (без криков и ссор)", desc:"По-котиковски!", stars:1 },
+        ]
+      });
+
+      // Вечер супергероя: каждый день
+      // Собрать рюкзак — исключить субботу
+      const eveningItems = [
+        ...(day.id === "sat" ? [] : [{ id:"pack", text:"🎒 Собрал рюкзак на завтрашние подвиги", desc:"Чтобы утром не искать пенал", stars:1 }]),
+        { id:"read10", text:"📖 Путешествие с книгой (10 минут)", desc:"Книга — портал!", stars:1 },
+        { id:"toys", text:"🧸 Убрал игрушки", desc:"Игрушки спят в домиках", stars:1 },
+      ];
+      blocks.push({
+        id:"evening",
+        title:"🌙 Вечер супергероя",
+        hint:"Тихо, уютно и по-котиковски 😺",
+        items: eveningItems
+      });
+
+      // Подготовка ко сну: каждый день
+      blocks.push({
+        id:"sleep",
+        title:"😴 Подготовка ко сну",
+        hint:"Финальная миссия дня. Котики охраняют сон 🐾",
+        items:[
+          { id:"shower", text:"🚿 Принял тёплый душ", desc:"Уют и тепло", stars:1 },
+          { id:"teeth",  text:"😁 Подарил зубам сияющую улыбку", desc:"Зубы блестят!", stars:1 },
+          { id:"laundry",text:"🧺 Грязные вещи отправил в корзину", desc:"Порядок в силе", stars:1 },
+          { id:"towel",  text:"🧻 Полотенце — на место", desc:"Полотенце тоже любит дом", stars:1 },
+          { id:"readp",  text:"📖 Почитал с мамой или папой — уютное время", desc:"Мур-момент", stars:1 },
+          { id:"bed",    text:"🛌 Лёг в свою любимую кроватку вовремя", desc:"Сон = сила", stars:1 },
+          { id:"super",  text:"⭐ Супер-звезда: проспал до утра и ночью не ходил", desc:"Это 3 звезды! 😺", stars:3, super:true },
+        ]
+      });
+
+      return blocks;
+    }
+
+    // -----------------------------
+    // Подсчёт и награды (проценты) ⭐
+    // -----------------------------
+    function calcDay(dayId){
+      const day = DAYS.find(d => d.id === dayId) || DAYS[0];
+      const blocks = blocksForDay(day);
+
+      let score = 0;
+      let max = 0;
+
+      blocks.forEach(b => {
+        b.items.forEach(it => {
+          const s = Number(it.stars || 0);
+          max += s;
+          const k = key(dayId, b.id, it.id);
+          if(isChecked(k)) score += s;
+        });
+      });
+
+      return { score, max };
+    }
+
+    function rewardByPercent(pct){
+      // pct is 0..100
+      if(pct >= 80) return { emoji:"📱😺", title:"Телефон 15 минут!", text:"Котики разрешают 15 минут — и обратно в геройский режим 🐾" };
+      if(pct >= 65) return { emoji:"📖😺", title:"Сказка «Алиса» перед сном!", text:"Уютно и мур-мур волшебно." };
+      if(pct >= 50) return { emoji:"🍪😺", title:"Вкусняшка-сюрприз!", text:"Супергерои заслуживают вкусности!" };
+      if(pct >= 45) return { emoji:"📺😺", title:"Мультик + 10 минут!", text:"Котики тоже смотрят одним глазком." };
+      if(pct >= 30) return { emoji:"🤗😺", title:"Обнимашки и целовашки!", text:"Заряд любви = суперсила!" };
+      return { emoji:"😺", title:"Котики ждут…", text:"Собери ⭐ звёздочки, чтобы открыть награду!" };
+    }
+
+    // -----------------------------
+    // Рендеринг
+    // -----------------------------
+    function renderDay(dayId){
+      const day = DAYS.find(d => d.id === dayId) || DAYS[0];
+      state.currentDay = day.id;
+      saveState();
+
+      $("daySelect").value = day.id;
+      $("dayName").textContent = day.name;
+
+      // Comment load
+      $("comment").value = state.comments[day.id] || "";
+
+      const cards = $("cards");
+      cards.innerHTML = "";
+
+      const blocks = blocksForDay(day);
+
+      blocks.forEach((b, idx) => {
+        const card = document.createElement("section");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        top.className = "cardTop";
+
+        const left = document.createElement("div");
+        left.innerHTML = `<h2>${b.title}</h2><div class="accentLine"></div><div class="hint">${b.hint || ""}</div>`;
+
+        const badge = document.createElement("div");
+        badge.className = "badge";
+        badge.innerHTML = `<span>${day.icon}</span><small>${idx+1}/${blocks.length}</small>`;
+
+        top.appendChild(left);
+        top.appendChild(badge);
+        card.appendChild(top);
+
+        const list = document.createElement("div");
+        list.className = "list";
+
+        b.items.forEach(it => {
+          const k = key(day.id, b.id, it.id);
+
+          const row = document.createElement("label");
+          row.className = "item";
+          row.setAttribute("for", k);
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.id = k;
+          cb.checked = isChecked(k);
+          cb.addEventListener("change", () => {
+            setChecked(k, cb.checked);
+            updateAll();
+          });
+
+          const label = document.createElement("div");
+          label.className = "label";
+          label.innerHTML = `<div class="t">${it.text}</div><div class="d">${it.desc || ""}</div>`;
+
+          const pts = document.createElement("div");
+          pts.className = "pts" + (it.super ? " super" : "");
+          pts.innerHTML = `⭐ <span>+${it.stars || 0}</span>`;
+
+          row.appendChild(cb);
+          row.appendChild(label);
+          row.appendChild(pts);
+          list.appendChild(row);
+        });
+
+        card.appendChild(list);
+
+        // if sport-minute: show sum within the card
+        if(b.showSum){
+          const sumLine = document.createElement("div");
+          sumLine.className = "tiny";
+          sumLine.innerHTML = `⭐ Итого звёздочек в «Спорт-минутке» сегодня: <b id="sportSum">0</b>`;
+          card.appendChild(sumLine);
+        }
+
+        cards.appendChild(card);
+      });
+
+      updateAll();
+    }
+
+    function updateAll(){
+      const dayId = state.currentDay;
+      const { score, max } = calcDay(dayId);
+
+      $("dayScore").textContent = score;
+      $("dayMax").textContent = max;
+
+      const pct = max ? Math.round((score / max) * 100) : 0;
+      $("dayPct").textContent = `${pct}%`;
+      $("dayFill").style.width = `${pct}%`;
+
+      const r = rewardByPercent(pct);
+      $("rewardEmoji").textContent = r.emoji;
+      $("rewardTitle").textContent = r.title;
+      $("rewardText").textContent = r.text;
+
+      // Update sport-minute sum (only for current day, if present)
+      const day = DAYS.find(d => d.id === dayId) || DAYS[0];
+      const blocks = blocksForDay(day);
+      const sportBlock = blocks.find(b => b.id === "sportminute");
+      if(sportBlock){
+        let sportSum = 0;
+        sportBlock.items.forEach(it => {
+          const k = key(dayId, sportBlock.id, it.id);
+          if(isChecked(k)) sportSum += (it.stars || 0);
+        });
+        const el = document.getElementById("sportSum");
+        if(el) el.textContent = sportSum;
+      }
+
+      // Weekly totals
+      let weekScore = 0;
+      let weekMax = 0;
+      DAYS.forEach(d => {
+        const c = calcDay(d.id);
+        weekScore += c.score;
+        weekMax += c.max;
+      });
+
+      $("weekScore").textContent = weekScore;
+      $("weekMax").textContent = weekMax;
+
+      const wpct = weekMax ? Math.round((weekScore / weekMax) * 100) : 0;
+      $("weekPct").textContent = `${wpct}%`;
+      $("weekFill").style.width = `${wpct}%`;
+
+      renderWeekTable();
+    }
+
+    function renderWeekTable(){
+      const tbody = $("weekTable");
+      tbody.innerHTML = "";
+      DAYS.forEach(d => {
+        const { score, max } = calcDay(d.id);
+        const pct = max ? Math.round((score / max) * 100) : 0;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="dayName">${d.name}</td>
+          <td><span class="pill">⭐ ${score} / ${max}</span></td>
+          <td>
+            <div class="bar" style="height:10px"><div class="fill" style="width:${pct}%"></div></div>
+            <div style="margin-top:6px; font-size:12px; color: var(--muted)">${pct}%</div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // -----------------------------
+    // Кнопки управления
+    // -----------------------------
+    $("daySelect").addEventListener("change", (e) => renderDay(e.target.value));
+
+    $("todayBtn").addEventListener("click", () => {
+      // JS getDay(): 0=Sun ... 6=Sat
+      const js = new Date().getDay();
+      const map = { 1:"mon", 2:"tue", 3:"wed", 4:"thu", 5:"fri", 6:"sat", 0:"sun" };
+      renderDay(map[js] || "mon");
+    });
+
+    $("markDayBtn").addEventListener("click", () => {
+      const dayId = state.currentDay;
+      const day = DAYS.find(d => d.id === dayId) || DAYS[0];
+      const blocks = blocksForDay(day);
+
+      blocks.forEach(b => b.items.forEach(it => state.checks[key(dayId, b.id, it.id)] = true));
+      saveState();
+      renderDay(dayId);
+    });
+
+    $("resetDayBtn").addEventListener("click", () => {
+      const dayId = state.currentDay;
+      const day = DAYS.find(d => d.id === dayId) || DAYS[0];
+      const blocks = blocksForDay(day);
+
+      blocks.forEach(b => b.items.forEach(it => delete state.checks[key(dayId, b.id, it.id)]));
+      saveState();
+      renderDay(dayId);
+    });
+
+    $("resetWeekBtn").addEventListener("click", () => {
+      state.checks = {};
+      state.comments = {};
+      saveState();
+      renderDay(state.currentDay || "mon");
+    });
+
+    function saveComment(){
+      const dayId = state.currentDay;
+      state.comments[dayId] = $("comment").value.trim();
+      saveState();
+      // маленький «мур»-фидбек
+      const btn = $("saveBtn");
+      const old = btn.textContent;
+      btn.textContent = "✅ Сохранено! Мур!";
+      setTimeout(()=>btn.textContent = old, 1200);
+    }
+
+    $("saveBtn").addEventListener("click", saveComment);
+    $("saveBtn2").addEventListener("click", saveComment);
+
+    $("clearCommentBtn").addEventListener("click", () => {
+      $("comment").value = "";
+      saveComment();
+    });
+
+    // -----------------------------
+    // Старт
+    // -----------------------------
+    renderDay(state.currentDay || "mon");
+  </script>
+</body>
+</html>
